@@ -1,0 +1,29 @@
+{
+  "product": "Senyap",
+  "track": "AnomaPay — Onchain Privacy Made Easy",
+  "publicOnChain": {
+    "root": "bbbd2982529153161970e30cf4733b957a953796257f1770ecfff73370c6928e",
+    "employeeCount": 3,
+    "amountsHidden": true,
+    "partiesHidden": true
+  },
+  "employeeReceipt": {
+    "name": "Budi",
+    "amountUSDT": 1200,
+    "verified": true
+  },
+  "privacy": {
+    "hidden": [
+      "salary amounts",
+      "who got paid",
+      "total payroll",
+      "other employees"
+    ],
+    "visible": [
+      "batch commitment root",
+      "employee count",
+      "shield/unshield addresses"
+    ],
+    "selective": "Employee reveals only own amount+salt; bank verifies against root. Others stay hidden."
+  }
+}
