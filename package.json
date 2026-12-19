@@ -1,0 +1,1 @@
+{"description":"Private payroll with selective-disclosure receipts on BNB Chain via AnomaPay","engines":{"node":">=18"},"name":"senyap","scripts":{"demo":"node demo.js","start":"node server.js","test":"node --test test.js"},"version":"0.1.0"}

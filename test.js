@@ -1,0 +1,14 @@
+'use strict';
+const test=require('node:test'); const assert=require('node:assert');
+const {commitment,ShieldedPool,createPayroll,makeReceipt,verifyReceipt}=require('./lib');
+const EMP=[{name:'Sari',amount:800},{name:'Budi',amount:1200},{name:'Dewi',amount:950}];
+test('commitment deterministic and salt-sensitive',()=>{assert.equal(commitment(100,'A','s'),commitment(100,'A','s'));assert.notEqual(commitment(100,'A','s'),commitment(100,'A','t'));});
+test('mint shields funds',()=>{const p=new ShieldedPool();const n=p.mint(500,'boss');assert.equal(p.shieldedTotal,500);assert.ok(n.commitment);});
+test('shielded transfer with change',()=>{const p=new ShieldedPool();const n=p.mint(500,'boss');const r=p.transfer(n,'Sari',200);assert.equal(r.out.amount,200);assert.equal(r.change.amount,300);});
+test('double spend rejected',()=>{const p=new ShieldedPool();const n=p.mint(500,'boss');p.transfer(n,'Sari',200);assert.throws(()=>p.transfer(n,'Budi',100),/double spend/);});
+test('overspend rejected',()=>{const p=new ShieldedPool();const n=p.mint(100,'boss');assert.throws(()=>p.transfer(n,'Sari',200),/insufficient/);});
+test('burn unshields',()=>{const p=new ShieldedPool();const n=p.mint(300,'Sari');assert.equal(p.burn(n).amount,300);assert.equal(p.shieldedTotal,0);});
+test('payroll batch totals and public view hides amounts',()=>{const p=new ShieldedPool();const b=createPayroll(p,'PT Maju',EMP);assert.equal(b.total,2950);assert.equal(b.publicView.amountsHidden,true);assert.ok(!JSON.stringify(b.publicView).includes('1200'));});
+test('receipt verifies selective disclosure',()=>{const p=new ShieldedPool();const b=createPayroll(p,'PT Maju',EMP);const r=makeReceipt(b,1);assert.equal(verifyReceipt(r),true);assert.equal(r.amount,1200);});
+test('tampered receipt fails',()=>{const p=new ShieldedPool();const b=createPayroll(p,'PT Maju',EMP);const r=makeReceipt(b,0);r.amount=9999;assert.equal(verifyReceipt(r),false);});
+test('receipt reveals nothing about others',()=>{const p=new ShieldedPool();const b=createPayroll(p,'PT Maju',EMP);const r=JSON.stringify(makeReceipt(b,0));assert.ok(!r.includes('Budi')&&!r.includes('1200')&&!r.includes('950'));});
